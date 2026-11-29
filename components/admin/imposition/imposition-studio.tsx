@@ -224,7 +224,6 @@ export function ImpositionStudio() {
   const [mirrorAxis, setMirrorAxis] = useState<"x" | "y">("x");
   const [rotateBack, setRotateBack] = useState(false);
   const [fillLastSheet, setFillLastSheet] = useState(false);
-  const [separateFiles, setSeparateFiles] = useState(true);
   const [singleSheet, setSingleSheet] = useState(true);
   const [calibration, setCalibration] = useState(true);
   const [items, setItems] = useState<Item[]>([]);
@@ -664,14 +663,16 @@ export function ImpositionStudio() {
         return out;
       };
 
+      // Always one file per side / per design — the paper is turned by hand,
+      // so a single file with both sides printed back to back is useless.
       let groups: Group[];
-      if (separateFiles && duplex) {
+      if (duplex) {
         const sheets = chunk(filledSequence);
         groups = [
           { suffix: "_LICE", sheets },
           { suffix: "_GRAB", sheets },
         ];
-      } else if (separateFiles) {
+      } else {
         groups = items.map((item, idx) => {
           const n = singleSheet
             ? perSheet
@@ -682,8 +683,6 @@ export function ImpositionStudio() {
             `dizain_${idx + 1}`;
           return { suffix: `_${safe}`, sheets: chunk(seq) };
         });
-      } else {
-        groups = [{ suffix: "", sheets: chunk(filledSequence) }];
       }
 
       const baseName = `raskladka_${trimW}x${trimH}_${sheetId}_${
@@ -693,7 +692,7 @@ export function ImpositionStudio() {
       for (let g = 0; g < groups.length; g++) {
         const group = groups[g];
         if (!group || group.sheets.length === 0) continue;
-        const isBackFile = separateFiles && duplex && group.suffix === "_GRAB";
+        const isBackFile = duplex && group.suffix === "_GRAB";
         const doc = await PDFDocument.create();
         const imageCache = new Map<
           string,
@@ -701,20 +700,13 @@ export function ImpositionStudio() {
         >();
 
         for (const sheetItems of group.sheets) {
-          if (separateFiles && duplex) {
-            await drawSheet(
-              doc,
-              imageCache,
-              isBackFile ? backCells : layout.cells,
-              sheetItems,
-              isBackFile ? "back" : "front",
-            );
-          } else {
-            await drawSheet(doc, imageCache, layout.cells, sheetItems, "front");
-            if (duplex) {
-              await drawSheet(doc, imageCache, backCells, sheetItems, "back");
-            }
-          }
+          await drawSheet(
+            doc,
+            imageCache,
+            isBackFile ? backCells : layout.cells,
+            sheetItems,
+            isBackFile ? "back" : "front",
+          );
         }
 
         const bytes = await doc.save();
@@ -726,9 +718,7 @@ export function ImpositionStudio() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${baseName}${group.suffix}${
-          duplex && !separateFiles ? "_duplex" : ""
-        }.pdf`;
+        a.download = `${baseName}${group.suffix}.pdf`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 15000);
         // browsers drop rapid-fire downloads; give each one a moment
@@ -946,16 +936,6 @@ export function ImpositionStudio() {
               onChange={(e) => setCalibration(e.target.checked)}
             />
             Контролна линийка 50 мм (проверка на мащаба)
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={separateFiles}
-              onChange={(e) => setSeparateFiles(e.target.checked)}
-            />
-            {duplex
-              ? "Отделни PDF файлове за лице и гръб"
-              : "Отделен PDF файл за всеки дизайн"}
           </label>
           {duplex && (
             <>
@@ -1220,11 +1200,13 @@ export function ImpositionStudio() {
           >
             {busy ? "Генерирам…" : "Генерирай PDF"}
           </button>
-          {separateFiles && sheetCount > 0 && (
+          {sheetCount > 0 && (
             <span className="text-xs text-gray-500 dark:text-gray-400">
               {duplex
-                ? "Ще се свалят 2 файла: _LICE и _GRAB"
-                : `Ще се свалят ${items.length} файла — по един за всеки дизайн`}
+                ? "Свалят се 2 файла: _LICE и _GRAB"
+                : `Свалят се ${items.length} ${
+                    items.length === 1 ? "файл" : "файла"
+                  } — по един за всеки дизайн`}
               {singleSheet ? ", по 1 страница" : ""}
             </span>
           )}
