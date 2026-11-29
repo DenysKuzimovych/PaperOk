@@ -224,7 +224,7 @@ export function ImpositionStudio() {
   const [mirrorAxis, setMirrorAxis] = useState<"x" | "y">("x");
   const [rotateBack, setRotateBack] = useState(false);
   const [fillLastSheet, setFillLastSheet] = useState(false);
-  const [separateFiles, setSeparateFiles] = useState(false);
+  const [separateFiles, setSeparateFiles] = useState(true);
   const [singleSheet, setSingleSheet] = useState(true);
   const [calibration, setCalibration] = useState(true);
   const [items, setItems] = useState<Item[]>([]);
@@ -954,8 +954,8 @@ export function ImpositionStudio() {
               onChange={(e) => setSeparateFiles(e.target.checked)}
             />
             {duplex
-              ? "Отделни файлове за лице и гръб"
-              : "Отделен файл за всеки дизайн"}
+              ? "Отделни PDF файлове за лице и гръб"
+              : "Отделен PDF файл за всеки дизайн"}
           </label>
           {duplex && (
             <>
