@@ -226,6 +226,7 @@ export function ImpositionStudio() {
   const [fillLastSheet, setFillLastSheet] = useState(false);
   const [separateFiles, setSeparateFiles] = useState(false);
   const [singleSheet, setSingleSheet] = useState(true);
+  const [calibration, setCalibration] = useState(true);
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -495,7 +496,7 @@ export function ImpositionStudio() {
     setBusy(true);
     setError(null);
     try {
-      const { PDFDocument, rgb } = await import("pdf-lib");
+      const { PDFDocument, rgb, StandardFonts } = await import("pdf-lib");
       type Doc = Awaited<ReturnType<typeof PDFDocument.create>>;
       type Embedded = Awaited<ReturnType<Doc["embedJpg"]>>;
       const black = rgb(0, 0, 0);
@@ -540,6 +541,7 @@ export function ImpositionStudio() {
         sheetItems: number[],
         side: "front" | "back",
       ) => {
+        const helvetica = await doc.embedFont(StandardFonts.Helvetica);
         const page = doc.addPage([wPt, hPt]);
         for (let i = 0; i < cells.length; i++) {
           const cell = cells[i];
@@ -603,6 +605,49 @@ export function ImpositionStudio() {
               borderColor: black,
               borderDashArray: [4.23 * MM_TO_PT, 4.23 * MM_TO_PT],
             });
+          }
+        }
+
+        // Control ruler: lets you verify with a ruler that the printer
+        // did not scale the sheet. Drawn only where there is free margin.
+        if (calibration) {
+          let lowest = 0;
+          for (const cell of cells) {
+            const bottom = cell.y + cell.h;
+            if (bottom > lowest) lowest = bottom;
+          }
+          const freeBottom = sheetH - lowest;
+          if (freeBottom >= 6) {
+            const baseY = 3 * MM_TO_PT;
+            const x0 = 8 * MM_TO_PT;
+            const x1 = x0 + 50 * MM_TO_PT;
+            const tick = 1.6 * MM_TO_PT;
+            const line = (
+              ax: number,
+              ay: number,
+              bx: number,
+              by: number,
+            ) =>
+              page.drawLine({
+                start: { x: ax, y: ay },
+                end: { x: bx, y: by },
+                thickness: 0.6,
+                color: black,
+              });
+            line(x0, baseY, x1, baseY);
+            line(x0, baseY, x0, baseY + tick);
+            line(x1, baseY, x1, baseY + tick);
+            line((x0 + x1) / 2, baseY, (x0 + x1) / 2, baseY + tick / 2);
+            page.drawText(
+              `50 mm control - ${sheetId} ${sheetW}x${sheetH} mm - print at 100%`,
+              {
+                x: x1 + 3 * MM_TO_PT,
+                y: baseY - 0.6 * MM_TO_PT,
+                size: 6,
+                font: helvetica,
+                color: black,
+              },
+            );
           }
         }
       };
@@ -893,6 +938,14 @@ export function ImpositionStudio() {
               onChange={(e) => setSingleSheet(e.target.checked)}
             />
             Само един лист (тиражът се задава на принтера)
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={calibration}
+              onChange={(e) => setCalibration(e.target.checked)}
+            />
+            Контролна линийка 50 мм (проверка на мащаба)
           </label>
           <label className="flex items-center gap-2">
             <input
