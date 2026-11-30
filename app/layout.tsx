@@ -2,6 +2,7 @@ import { CartProvider } from "components/cart/cart-context";
 import { ConditionalNavbar } from "components/layout/conditional-navbar";
 import { CookieConsent } from "components/cookie-consent";
 import { GoogleTags } from "components/google-tags";
+import { TrafficSourceCapture } from "components/traffic-source-capture";
 import { ErrorPopupProvider } from "components/error-popup-provider";
 import {
   LOGO_WITH_BACKGROUND,
@@ -100,6 +101,7 @@ export default async function RootLayout({
         className={`${dmSans.className} bg-paper-bg text-paper-text antialiased selection:bg-paper-accent-bg selection:text-paper-heading`}
       >
         <GoogleTags />
+        <TrafficSourceCapture />
         <CartProvider>
           <ErrorPopupProvider>
             <ConditionalNavbar />
