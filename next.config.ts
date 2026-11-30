@@ -1,23 +1,4 @@
 export default {
-  async redirects() {
-    return [
-      {
-        source: "/koledni/kartichki",
-        destination: "/products?collection=koleda",
-        permanent: false,
-      },
-      {
-        source: "/koledni/za-firmi",
-        destination: "/koledni-kartichki-za-firmi",
-        permanent: false,
-      },
-      {
-        source: "/koledni",
-        destination: "/products?collection=koleda",
-        permanent: false,
-      },
-    ];
-  },
   experimental: {
     ppr: true,
     inlineCss: true,
