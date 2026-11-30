@@ -30,6 +30,8 @@ export interface CreateOrderData {
   shipping_office_name?: string;
   shipping_deadline?: string;
   shipping_details?: Record<string, unknown>;
+  /** Where the visitor came from (gclid / utm_*). Our own records only. */
+  traffic_source?: Record<string, unknown>;
 }
 
 function initialStatuses(paymentMethod: CreateOrderData["payment_method"]): {
@@ -132,6 +134,20 @@ export async function createOrder(data: CreateOrderData) {
 
   if (!order) {
     throw new Error("Failed to create order");
+  }
+
+  // Written separately so a missing column can never block the order itself.
+  if (data.traffic_source && Object.keys(data.traffic_source).length > 0) {
+    const { error: sourceError } = await supabase
+      .from("orders")
+      .update({ traffic_source: data.traffic_source })
+      .eq("id", order.id);
+    if (sourceError) {
+      console.warn(
+        "traffic_source column missing or update failed — run traffic_source_migration.sql",
+        sourceError.message,
+      );
+    }
   }
 
   if (hasAiDesign) {

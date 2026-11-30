@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "components/cart/cart-context";
+import { readTrafficSource } from "lib/traffic-source";
 import { reportBeginCheckout } from "lib/ga-ecommerce";
 import Price from "components/price";
 import LoadingDots from "components/loading-dots";
@@ -189,6 +190,10 @@ export default function CheckoutPage() {
       }
       if (shipping.deliveryDeadline) {
         orderPayload.shipping_deadline = shipping.deliveryDeadline;
+      }
+      const trafficSource = readTrafficSource();
+      if (trafficSource) {
+        orderPayload.traffic_source = trafficSource;
       }
       if (shipping.addressLine || shipping.method) {
         orderPayload.shipping_details = {

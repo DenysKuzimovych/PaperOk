@@ -20,6 +20,38 @@ import { formatDateTimeBg } from "lib/utils";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const TRAFFIC_FIELDS: Array<[string, string]> = [
+  ["utm_source", "utm_source"],
+  ["utm_medium", "utm_medium"],
+  ["utm_campaign", "Кампания"],
+  ["utm_term", "Ключова дума"],
+  ["gclid", "Google click ID"],
+  ["referrer", "Препратка от"],
+  ["landing_page", "Първа страница"],
+];
+
+/** Short human label: where this order most likely came from. */
+function describeTrafficSource(source: Record<string, unknown>) {
+  const utmSource = String(source.utm_source || "").toLowerCase();
+
+  if (source.gclid) return "Google Ads (платена реклама)";
+  if (utmSource) {
+    const medium = source.utm_medium ? ` / ${String(source.utm_medium)}` : "";
+    return `${String(source.utm_source)}${medium}`;
+  }
+
+  const referrer = String(source.referrer || "");
+  if (referrer) {
+    try {
+      return `Препратка от ${new URL(referrer).hostname}`;
+    } catch {
+      return `Препратка от ${referrer}`;
+    }
+  }
+
+  return "Директно посещение";
+}
+
 export default async function OrderDetailPage({
   params,
 }: {
@@ -51,6 +83,11 @@ export default async function OrderDetailPage({
 
   const products = Array.isArray(order.products) ? order.products : [];
   const shipmentEligibility = getSpeedyShipmentEligibility(order);
+  const rawTrafficSource = (order as { traffic_source?: unknown }).traffic_source;
+  const trafficSource =
+    rawTrafficSource && typeof rawTrafficSource === "object"
+      ? (rawTrafficSource as Record<string, unknown>)
+      : null;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -369,6 +406,32 @@ export default async function OrderDetailPage({
           <p className="text-gray-700 dark:text-gray-300 whitespace-pre-line">
             {order.comment}
           </p>
+        </div>
+      )}
+
+      {/* Where the order came from */}
+      {trafficSource && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            Източник на поръчката
+          </h2>
+          <p className="text-gray-900 dark:text-white font-medium mb-3">
+            {describeTrafficSource(trafficSource)}
+          </p>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+            {TRAFFIC_FIELDS.map(([key, label]) => {
+              const value = trafficSource[key];
+              if (!value) return null;
+              return (
+                <div key={key} className="flex gap-2">
+                  <dt className="shrink-0">{label}:</dt>
+                  <dd className="break-all text-gray-800 dark:text-gray-200">
+                    {String(value)}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
         </div>
       )}
     </div>
