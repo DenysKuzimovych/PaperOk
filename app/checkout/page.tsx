@@ -148,6 +148,7 @@ export default function CheckoutPage() {
           quantity: number;
           variant_name?: string;
           ai_design?: Record<string, unknown>;
+          bundle?: Record<string, unknown>;
         } = {
           id: item.productId,
           name: item.product.title,
@@ -159,6 +160,9 @@ export default function CheckoutPage() {
         }
         if (item.aiDesign) {
           row.ai_design = item.aiDesign as unknown as Record<string, unknown>;
+        }
+        if (item.bundle) {
+          row.bundle = item.bundle as unknown as Record<string, unknown>;
         }
         return row;
       });
@@ -213,6 +217,18 @@ export default function CheckoutPage() {
               aiDesign: {
                 formatId: item.aiDesign.formatId,
                 withFrame: item.aiDesign.withFrame,
+              },
+            }
+          : {}),
+        ...(item.bundle
+          ? {
+              bundle: {
+                bundleId: item.bundle.bundleId,
+                selections: item.bundle.selections.map((s) => ({
+                  productId: s.productId,
+                  size: s.size,
+                  quantity: s.quantity,
+                })),
               },
             }
           : {}),
@@ -277,6 +293,18 @@ export default function CheckoutPage() {
                       aiDesign: {
                         formatId: item.aiDesign.formatId,
                         withFrame: item.aiDesign.withFrame,
+                      },
+                    }
+                  : {}),
+                ...(item.bundle
+                  ? {
+                      bundle: {
+                        bundleId: item.bundle.bundleId,
+                        selections: item.bundle.selections.map((s) => ({
+                          productId: s.productId,
+                          size: s.size,
+                          quantity: s.quantity,
+                        })),
                       },
                     }
                   : {}),

@@ -63,6 +63,18 @@ export async function POST(request: NextRequest) {
               },
             }
           : {}),
+        ...(item.bundle
+          ? {
+              bundle: {
+                bundleId: item.bundle.bundleId,
+                selections: (item.bundle.selections || []).map((s: any) => ({
+                  productId: s.productId,
+                  size: s.size,
+                  quantity: s.quantity,
+                })),
+              },
+            }
+          : {}),
       })),
     );
     if (!validated.valid) {

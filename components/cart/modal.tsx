@@ -121,6 +121,16 @@ export default function CartModal() {
                                         {item.variant.title}
                                       </p>
                                     ) : null}
+                                    {item.bundle?.selections?.length ? (
+                                      <p className="text-xs text-paper-muted break-words">
+                                        {item.bundle.selections
+                                          .map(
+                                            (s) =>
+                                              `${s.quantity}× ${s.title} (${s.size})`,
+                                          )
+                                          .join(", ")}
+                                      </p>
+                                    ) : null}
                                   </div>
                                 </Link>
                               </div>

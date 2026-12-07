@@ -2,12 +2,19 @@
 
 import type {
   AiDesignCartMeta,
+  BundleCartMeta,
   Cart,
   CartItem,
   PriceTier,
   Product,
   ProductVariant,
 } from "lib/types";
+import {
+  BUNDLE_PRODUCT_ID,
+  bundleVariantId,
+  getBundleConfig,
+  type BundleId,
+} from "lib/bundles/constants";
 import {
   AI_DESIGN_PRODUCT_ID,
   aiVariantId,
@@ -37,6 +44,12 @@ type AddAiDesignInput = {
   meta: AiDesignCartMeta;
 };
 
+type AddBundleInput = {
+  bundleId: BundleId;
+  imageUrl: string;
+  meta: BundleCartMeta;
+};
+
 type CartContextType = {
   cart: Cart | null;
   updateCartItem: (itemId: string, updateType: UpdateType) => void;
@@ -46,6 +59,7 @@ type CartContextType = {
     quantity?: number,
   ) => void;
   addAiDesignItem: (input: AddAiDesignInput) => void;
+  addBundleItem: (input: AddBundleInput) => void;
   clearCart: () => void;
   /** Increments when an item is added — use to trigger cart icon animation */
   cartBump: number;
@@ -393,6 +407,60 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartBump((n) => n + 1);
   };
 
+  const addBundleItem = (input: AddBundleInput) => {
+    const config = getBundleConfig(input.bundleId);
+    if (!config) return;
+
+    setCart((currentCart) => {
+      const cart = currentCart || createEmptyCart();
+      const validItems = (cart.items || []).filter(
+        (item): item is CartItem =>
+          item !== null && item !== undefined && item.id !== undefined,
+      );
+
+      // Every configured bundle is its own line (picks differ), so use a
+      // unique line id instead of merging.
+      const lineId = `bundle-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const variantId = bundleVariantId(config.id);
+
+      const nextItem: CartItem = {
+        id: lineId,
+        productId: BUNDLE_PRODUCT_ID,
+        variantId,
+        quantity: 1,
+        price: config.price,
+        minQuantity: 1,
+        basePrice: config.price,
+        priceTiersEnabled: false,
+        priceTiers: [],
+        product: {
+          id: BUNDLE_PRODUCT_ID,
+          title: config.title,
+          handle: "sastavi-komplekt",
+          image: {
+            id: lineId,
+            url: input.imageUrl,
+            altText: config.title,
+          },
+        },
+        variant: {
+          id: variantId,
+          title: config.shortDescription,
+        },
+        bundle: input.meta,
+      };
+
+      const updatedItems = [...validItems, nextItem];
+
+      return {
+        ...cart,
+        ...updateCartTotals(updatedItems),
+        items: updatedItems,
+      };
+    });
+    setCartBump((n) => n + 1);
+  };
+
   const clearCart = () => {
     setCart(null);
     if (typeof window !== "undefined") {
@@ -407,6 +475,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateCartItem,
         addCartItem,
         addAiDesignItem,
+        addBundleItem,
         clearCart,
         cartBump,
       }}
