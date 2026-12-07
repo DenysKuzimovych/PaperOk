@@ -43,7 +43,17 @@ function describeTrafficSource(source: Record<string, unknown>) {
   const referrer = String(source.referrer || "");
   if (referrer) {
     try {
-      return `Препратка от ${new URL(referrer).hostname}`;
+      const host = new URL(referrer).hostname.replace(/^www\./, "");
+      if (host === "google.com" || host.endsWith(".google.com") || /^google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)) {
+        return "Google търсене (органично, безплатно)";
+      }
+      if (host === "bing.com" || host.endsWith(".bing.com")) {
+        return "Bing търсене (органично)";
+      }
+      if (host.endsWith("facebook.com")) return "Facebook";
+      if (host.endsWith("instagram.com")) return "Instagram";
+      if (host.endsWith("linkedin.com")) return "LinkedIn";
+      return `Препратка от ${host}`;
     } catch {
       return `Препратка от ${referrer}`;
     }
