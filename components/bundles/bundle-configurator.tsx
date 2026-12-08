@@ -131,21 +131,21 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
               onClick={() => switchBundle(id)}
               className={`rounded-xl border p-4 text-left transition ${
                 active
-                  ? "border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 ring-2 ring-emerald-700"
-                  : "border-neutral-200 dark:border-neutral-700 hover:border-emerald-600"
+                  ? "border-paper-green bg-paper-accent-bg ring-2 ring-paper-green"
+                  : "border-paper-border hover:border-paper-green"
               }`}
             >
-              <div className="font-semibold text-neutral-900 dark:text-neutral-100">
+              <div className="font-semibold text-paper-heading">
                 {c.title}
               </div>
-              <div className="text-sm text-neutral-600 dark:text-neutral-400">
+              <div className="text-sm text-paper-muted">
                 {c.shortDescription}
               </div>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-lg font-bold text-emerald-800 dark:text-emerald-300">
+                <span className="text-lg font-bold text-paper-green">
                   {c.price.toFixed(2).replace(".", ",")} €
                 </span>
-                <span className="text-sm text-neutral-400 line-through">
+                <span className="text-sm text-paper-muted line-through">
                   {c.compareAtPrice.toFixed(2).replace(".", ",")} €
                 </span>
               </div>
@@ -164,17 +164,17 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
         return (
           <section key={size} className="mt-10">
             <div className="flex items-baseline justify-between gap-3 flex-wrap">
-              <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
+              <h2 className="text-xl font-semibold text-paper-heading">
                 {SIZE_HEADINGS[size].title}{" "}
-                <span className="text-sm font-normal text-neutral-500">
+                <span className="text-sm font-normal text-paper-muted">
                   ({SIZE_HEADINGS[size].hint})
                 </span>
               </h2>
               <span
                 className={`text-sm font-medium ${
                   counts[size] === slot
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : "text-neutral-600 dark:text-neutral-400"
+                    ? "text-paper-green"
+                    : "text-paper-muted"
                 }`}
               >
                 Избрани: {counts[size]} от {slot}
@@ -189,14 +189,14 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
                     key={d.id}
                     className={`rounded-xl border overflow-hidden transition ${
                       qty > 0
-                        ? "border-emerald-700 ring-2 ring-emerald-700"
-                        : "border-neutral-200 dark:border-neutral-700"
+                        ? "border-paper-green ring-2 ring-paper-green"
+                        : "border-paper-border"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => changePick(size, d.id, qty > 0 && full ? -1 : 1)}
-                      className="relative block w-full aspect-[3/4] bg-neutral-100 dark:bg-neutral-800"
+                      className="relative block w-full aspect-[3/4] bg-paper-surface-muted"
                       aria-label={d.title}
                     >
                       <Image
@@ -207,13 +207,13 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
                         className="object-cover"
                       />
                       {qty > 0 && (
-                        <span className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white text-sm font-bold">
+                        <span className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-paper-green text-white text-sm font-bold">
                           {qty}
                         </span>
                       )}
                     </button>
                     <div className="p-2">
-                      <p className="text-xs text-neutral-700 dark:text-neutral-300 line-clamp-2 min-h-[2rem]">
+                      <p className="text-xs text-paper-text line-clamp-2 min-h-[2rem]">
                         {d.title}
                       </p>
                       <div className="mt-1 flex items-center justify-between">
@@ -221,19 +221,19 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
                           type="button"
                           onClick={() => changePick(size, d.id, -1)}
                           disabled={qty === 0}
-                          className="h-7 w-7 rounded-md border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 disabled:opacity-30"
+                          className="h-7 w-7 rounded-md border border-paper-border-strong text-paper-text disabled:opacity-30"
                           aria-label={`Премахни ${d.title}`}
                         >
                           −
                         </button>
-                        <span className="text-sm text-neutral-800 dark:text-neutral-200">
+                        <span className="text-sm text-paper-text">
                           {qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => changePick(size, d.id, 1)}
                           disabled={full}
-                          className="h-7 w-7 rounded-md border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 disabled:opacity-30"
+                          className="h-7 w-7 rounded-md border border-paper-border-strong text-paper-text disabled:opacity-30"
                           aria-label={`Добави ${d.title}`}
                         >
                           +
@@ -249,12 +249,12 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
       })}
 
       {/* Sticky add-to-cart bar */}
-      <div className="sticky bottom-3 mt-10 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white/95 dark:bg-neutral-900/95 backdrop-blur p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-3 mt-10 rounded-2xl border border-paper-border bg-paper-white/95 backdrop-blur p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="font-semibold text-neutral-900 dark:text-neutral-100">
+          <div className="font-semibold text-paper-heading">
             {config.title} — {config.price.toFixed(2).replace(".", ",")} €
           </div>
-          <div className="text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="text-sm text-paper-muted">
             {complete
               ? `Спестяваш ${savings.toFixed(2).replace(".", ",")} € спрямо единичните цени`
               : `Избери още ${Math.max(0, config.slots.A6 - counts.A6)} големи и ${Math.max(0, config.slots.A7 - counts.A7)} малки картички`}
@@ -264,7 +264,7 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
           type="button"
           onClick={handleAdd}
           disabled={!complete}
-          className="rounded-full bg-emerald-800 px-6 py-3 text-white font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-full bg-paper-green px-6 py-3 text-white font-semibold hover:bg-paper-green-hover disabled:opacity-40 disabled:cursor-not-allowed"
           data-product-id={BUNDLE_PRODUCT_ID}
         >
           {added ? "Добавено в количката ✓" : "Добави в количката"}

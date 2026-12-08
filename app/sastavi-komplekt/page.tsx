@@ -41,10 +41,10 @@ export default async function SastaviKomplektPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-neutral-100">
+      <h1 className="text-3xl md:text-4xl font-bold text-paper-heading">
         Състави си коледен комплект
       </h1>
-      <p className="mt-3 max-w-2xl text-neutral-600 dark:text-neutral-400">
+      <p className="mt-3 max-w-2xl text-paper-muted">
         Избери размер на комплекта и дизайните, които искаш — ти решаваш кои
         картички влизат вътре. Всички картички са от ръчно изработена хартия
         със семена на цветя, с крафт плик и декоративна щипка, и са по-изгодни
