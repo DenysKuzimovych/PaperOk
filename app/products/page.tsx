@@ -2,6 +2,7 @@ import Footer from "components/layout/footer";
 import Grid from "components/grid";
 import ProductGridItems from "components/layout/product-grid-items";
 import { Breadcrumb } from "components/products/breadcrumb";
+import { BundleBanner } from "components/bundles/bundle-banner";
 import { CategoryDescription } from "components/products/category-description";
 import { CategoryMobileNav } from "components/products/category-mobile-nav";
 import { CategoryTreeSidebar } from "components/products/category-tree-sidebar";
@@ -166,6 +167,12 @@ async function ProductsContent({ params }: { params: ProductsSearchParams }) {
             </Reveal>
 
             <CategoryMobileNav tree={categoryTree} currentHandle={collection} />
+
+            {collection === "koleda" && products.length > 0 && (
+              <Reveal delay={120}>
+                <BundleBanner products={products} />
+              </Reveal>
+            )}
 
             <div className="relative z-50 mb-6 flex flex-row items-center justify-end gap-2 overflow-visible sm:mb-8 sm:gap-3">
               <div className="relative z-50 shrink-0">
