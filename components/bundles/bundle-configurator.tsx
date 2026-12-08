@@ -37,6 +37,10 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
   const [bundleId, setBundleId] = useState<BundleId>("six");
   const [picks, setPicks] = useState<Picks>(EMPTY_PICKS);
   const [added, setAdded] = useState(false);
+  const [viewer, setViewer] = useState<{
+    design: BundleDesign;
+    size: BundleSize;
+  } | null>(null);
 
   const config = BUNDLE_CONFIGS[bundleId];
 
@@ -195,17 +199,32 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
                   >
                     <button
                       type="button"
-                      onClick={() => changePick(size, d.id, qty > 0 && full ? -1 : 1)}
-                      className="relative block w-full aspect-[3/4] bg-paper-surface-muted"
-                      aria-label={d.title}
+                      onClick={() => setViewer({ design: d, size })}
+                      className="group relative block w-full aspect-[3/4] bg-paper-surface-muted"
+                      aria-label={`Разгледай ${d.title}`}
                     >
                       <Image
                         src={d.imageUrl}
                         alt={d.title}
                         fill
-                        sizes="(max-width: 640px) 50vw, 20vw"
+                        quality={85}
+                        sizes="(max-width: 640px) 50vw, 33vw"
                         className="object-cover"
                       />
+                      <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-paper-white/90 text-paper-heading shadow-sm transition-transform group-hover:scale-110">
+                        <svg
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <circle cx="9" cy="9" r="6" />
+                          <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
+                          <path d="M9 6.5v5M6.5 9h5" strokeLinecap="round" />
+                        </svg>
+                      </span>
                       {qty > 0 && (
                         <span className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-paper-green text-white text-sm font-bold">
                           {qty}
@@ -270,6 +289,62 @@ export function BundleConfigurator({ designs }: { designs: BundleDesign[] }) {
           {added ? "Добавено в количката ✓" : "Добави в количката"}
         </button>
       </div>
+
+      {/* Design viewer (lightbox) */}
+      {viewer && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewer.design.title}
+          onClick={() => setViewer(null)}
+        >
+          <div
+            className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-paper-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setViewer(null)}
+              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-paper-white/90 text-xl leading-none text-paper-heading shadow-md"
+              aria-label="Затвори"
+            >
+              ×
+            </button>
+            <div className="relative w-full flex-1 bg-paper-surface-muted" style={{ minHeight: "min(70vh, 560px)" }}>
+              <Image
+                src={viewer.design.imageUrl}
+                alt={viewer.design.title}
+                fill
+                quality={90}
+                sizes="(max-width: 640px) 95vw, 512px"
+                className="object-contain"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-paper-heading line-clamp-2">
+                  {viewer.design.title}
+                </p>
+                <p className="text-xs text-paper-muted">
+                  {SIZE_HEADINGS[viewer.size].title.toLowerCase()} · {SIZE_HEADINGS[viewer.size].hint}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  changePick(viewer.size, viewer.design.id, 1);
+                  setViewer(null);
+                }}
+                disabled={counts[viewer.size] >= config.slots[viewer.size]}
+                className="shrink-0 rounded-full bg-paper-green px-5 py-2.5 text-sm font-semibold text-white hover:bg-paper-green-hover disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Добави в комплекта
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
