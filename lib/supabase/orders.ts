@@ -16,6 +16,7 @@ export interface CreateOrderData {
     quantity: number;
     variant_name?: string;
     ai_design?: Record<string, unknown>;
+    bundle?: Record<string, unknown>;
   }>;
   total_price: number;
   products_subtotal?: number;
@@ -70,6 +71,7 @@ export async function createOrder(data: CreateOrderData) {
     quantity: product.quantity,
     ...(product.variant_name ? { variant_name: product.variant_name } : {}),
     ...(product.ai_design ? { ai_design: product.ai_design } : {}),
+    ...(product.bundle ? { bundle: product.bundle } : {}),
   }));
 
   const hasAiDesign = productsJson.some(
