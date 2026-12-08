@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Footer from "components/layout/footer";
 import { AboutUs } from "components/home/about-us";
+import { BundlePromo } from "components/home/bundle-promo";
 import { CategoryCards } from "components/home/category-cards";
 import { FAQ } from "components/home/faq";
 import { FeaturedProducts } from "components/home/featured-products";
@@ -55,6 +56,9 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <Suspense fallback={null}>
+        <BundlePromo />
+      </Suspense>
       <CategoryCards />
       <HowItWorks />
       <Suspense fallback={<FeaturedProductsFallback />}>
