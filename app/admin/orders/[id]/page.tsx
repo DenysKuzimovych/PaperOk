@@ -10,6 +10,7 @@ import {
 import { getSpeedyShipmentEligibility } from "lib/speedy-order";
 import { SpeedyShipmentPanel } from "components/admin/speedy-shipment-panel";
 import { isAiDesignProductId } from "lib/ai-design/constants";
+import { isBundleProductId, BUNDLE_SIZE_LABELS } from "lib/bundles/constants";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { OrderEditForm } from "components/admin/order-edit-form";
@@ -324,9 +325,24 @@ export default async function OrderDetailPage({
                   }
                 | undefined;
 
-              // AI lines are virtual — no catalog product row
+              const bundle = product.bundle as
+                | {
+                    kind?: string;
+                    selections?: Array<{
+                      productId: string;
+                      title: string;
+                      size: "A6" | "A7";
+                      quantity: number;
+                    }>;
+                  }
+                | undefined;
+
+              // AI and bundle lines are virtual — no catalog product row
               let productDetails = null;
-              if (!isAiDesignProductId(String(product.id || ""))) {
+              if (
+                !isAiDesignProductId(String(product.id || "")) &&
+                !isBundleProductId(String(product.id || ""))
+              ) {
                 productDetails = await getProductByIdForAdmin(product.id);
               }
 
@@ -367,10 +383,26 @@ export default async function OrderDetailPage({
                             AI дизайн
                           </span>
                         )}
+                        {bundle?.kind === "bundle" && (
+                          <span className="ml-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                            Комплект по избор
+                          </span>
+                        )}
                       </p>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
                         Количество: {product.quantity} × €{Number(product.price).toFixed(2)}
                       </p>
+                      {bundle?.kind === "bundle" &&
+                        Array.isArray(bundle.selections) && (
+                          <div className="mt-2 space-y-0.5 text-xs text-gray-600 dark:text-gray-300">
+                            {bundle.selections.map((sel, i) => (
+                              <p key={i}>
+                                {sel.quantity} × {sel.title} (
+                                {BUNDLE_SIZE_LABELS[sel.size] || sel.size})
+                              </p>
+                            ))}
+                          </div>
+                        )}
                       {ai?.kind === "ai_design" && (
                         <div className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300">
                           <p>

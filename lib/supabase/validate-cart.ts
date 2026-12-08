@@ -12,6 +12,11 @@ import {
   normalizeProductSizeVariant,
   resolveUnitPrice,
 } from "lib/quantity-pricing";
+import {
+  bundleSlotTotal,
+  getBundleConfig,
+  isBundleProductId,
+} from "lib/bundles/constants";
 
 export type CartPriceCheckItem = {
   productId: string;
@@ -22,6 +27,14 @@ export type CartPriceCheckItem = {
   aiDesign?: {
     formatId: string;
     withFrame?: boolean;
+  };
+  bundle?: {
+    bundleId: string;
+    selections?: Array<{
+      productId: string;
+      size: string;
+      quantity: number;
+    }>;
   };
 };
 
@@ -98,12 +111,78 @@ function validateAiCartItem(
   return { ok: true, lineTotal: expected * item.quantity };
 }
 
+async function validateBundleCartItem(
+  item: CartPriceCheckItem,
+): Promise<{ ok: true; lineTotal: number } | { ok: false; error: string }> {
+  const config = getBundleConfig(item.bundle?.bundleId || "");
+  if (!config) {
+    return { ok: false, error: `Невалиден комплект: ${item.title}` };
+  }
+  if (Math.abs(config.price - item.price) > 0.01) {
+    return {
+      ok: false,
+      error: `Цената на ${config.title} е променена. Моля, обновете количката.`,
+    };
+  }
+  if (item.quantity < 1) {
+    return { ok: false, error: `Невалидно количество за ${config.title}` };
+  }
+
+  const selections = item.bundle?.selections || [];
+  const counts: Record<string, number> = { A6: 0, A7: 0 };
+  for (const sel of selections) {
+    const qty = Number(sel.quantity) || 0;
+    if (qty < 1 || (sel.size !== "A6" && sel.size !== "A7")) {
+      return { ok: false, error: `Невалиден избор в ${config.title}` };
+    }
+    counts[sel.size] = (counts[sel.size] || 0) + qty;
+  }
+  if (counts.A6 !== config.slots.A6 || counts.A7 !== config.slots.A7) {
+    return {
+      ok: false,
+      error: `${config.title}: изберете ${config.slots.A6} големи и ${config.slots.A7} малки картички (общо ${bundleSlotTotal(config)})`,
+    };
+  }
+
+  // The picked designs must be real, available catalog products.
+  const ids = Array.from(new Set(selections.map((s) => s.productId)));
+  if (ids.length > 0) {
+    const supabase = createServiceClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, available")
+      .in("id", ids);
+    if (error) {
+      return { ok: false, error: "Грешка при проверка на комплекта" };
+    }
+    const found = new Map((data || []).map((r) => [String(r.id), r]));
+    for (const id of ids) {
+      const row = found.get(id);
+      if (!row || !row.available) {
+        return {
+          ok: false,
+          error: `${config.title}: една от избраните картички вече не е налична`,
+        };
+      }
+    }
+  }
+
+  return { ok: true, lineTotal: config.price * item.quantity };
+}
+
 export async function validateCartPrices(
   items: CartPriceCheckItem[],
 ): Promise<{ valid: boolean; error?: string; total?: number }> {
   let total = 0;
 
   for (const item of items) {
+    if (isBundleProductId(item.productId)) {
+      const bundle = await validateBundleCartItem(item);
+      if (!bundle.ok) return { valid: false, error: bundle.error };
+      total += bundle.lineTotal;
+      continue;
+    }
+
     if (isAiDesignProductId(item.productId)) {
       const ai = validateAiCartItem(item);
       if (!ai.ok) return { valid: false, error: ai.error };

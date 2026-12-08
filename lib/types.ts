@@ -87,6 +87,19 @@ export type AiDesignCartMeta = {
   cloudinaryPublicId?: string;
 };
 
+/** Extra payload for "build your own bundle" cart lines. */
+export type BundleCartMeta = {
+  kind: "bundle";
+  bundleId: string;
+  /** The designs the customer picked, with the size slot each fills. */
+  selections: Array<{
+    productId: string;
+    title: string;
+    size: "A6" | "A7";
+    quantity: number;
+  }>;
+};
+
 export type CartItem = {
   id: string;
   productId: string;
@@ -111,6 +124,8 @@ export type CartItem = {
   };
   /** Present for AI design line items. */
   aiDesign?: AiDesignCartMeta;
+  /** Present for build-your-own bundle line items. */
+  bundle?: BundleCartMeta;
 };
 
 export type Cart = {
