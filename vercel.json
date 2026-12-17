@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/speedy-sync",
       "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/cron/daily-sales",
+      "schedule": "45 21 * * *"
     }
   ],
   "installCommand": "pnpm install --no-frozen-lockfile"

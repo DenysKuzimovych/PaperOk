@@ -464,3 +464,38 @@ ${withdrawalBodyText(data)}
     return { success: false, error: message };
   }
 }
+
+/**
+ * Daily sales summary for the shop owner.
+ * The plain-text body is the authoritative part: it is kept simple so the
+ * figures can be read back automatically into the sales spreadsheet.
+ */
+export async function sendDailySalesReport(data: {
+  subject: string;
+  text: string;
+}): Promise<SendResult> {
+  try {
+    const { error } = await ensureResend().emails.send({
+      from: fromAddress,
+      to: [notificationTo],
+      subject: data.subject,
+      html: `
+        ${emailLogoHtml()}
+        <pre style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;">${escapeHtml(
+          data.text,
+        )}</pre>
+      `,
+      text: data.text,
+    });
+
+    if (error) {
+      console.warn("Daily sales report not sent:", error.message);
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (error: any) {
+    const message = error?.message || "Failed to send daily sales report";
+    console.warn("Daily sales report not sent:", message);
+    return { success: false, error: message };
+  }
+}
