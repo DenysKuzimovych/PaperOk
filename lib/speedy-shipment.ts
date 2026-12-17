@@ -79,17 +79,42 @@ function normalizePhone(phone: string): string {
   return phone.trim();
 }
 
+/**
+ * Speedy office where parcels are handed over: Sofia, Krasno Selo - Lagera,
+ * ul. Hrizantema 14. Without it Speedy falls back to the company's registered
+ * address from the contract, which is not where parcels are dropped off.
+ * Override with SPEEDY_SENDER_DROPOFF_OFFICE_ID if the office ever changes.
+ */
+const SPEEDY_DEFAULT_DROPOFF_OFFICE_ID = 277;
+
+function senderDropoffOfficeId(): number | undefined {
+  const raw = process.env.SPEEDY_SENDER_DROPOFF_OFFICE_ID?.trim();
+  if (!raw) return SPEEDY_DEFAULT_DROPOFF_OFFICE_ID;
+
+  // An explicit empty-ish value turns the default off.
+  if (raw === "0" || raw.toLowerCase() === "none") return undefined;
+
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : SPEEDY_DEFAULT_DROPOFF_OFFICE_ID;
+}
+
 function buildSender() {
   const phone = process.env.SPEEDY_SENDER_PHONE?.trim();
   const contactName = process.env.SPEEDY_SENDER_CONTACT_NAME?.trim();
   const email = process.env.SPEEDY_SENDER_EMAIL?.trim();
+  const dropoffOfficeId = senderDropoffOfficeId();
 
-  if (!phone && !contactName && !email) return undefined;
+  if (!phone && !contactName && !email && dropoffOfficeId == null) {
+    return undefined;
+  }
 
   return {
     ...(phone ? { phone1: { number: normalizePhone(phone) } } : {}),
     ...(contactName ? { contactName } : {}),
     ...(email ? { email } : {}),
+    ...(dropoffOfficeId != null ? { dropoffOfficeId } : {}),
   };
 }
 
