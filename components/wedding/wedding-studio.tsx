@@ -61,6 +61,7 @@ export function WeddingStudio() {
   const [designIndex, setDesignIndex] = useState(0);
   const [route, setRoute] = useState<Route>("ready");
   const [idea, setIdea] = useState("");
+  const [coupleNames, setCoupleNames] = useState("");
   const [fileName, setFileName] = useState("");
   const [paper, setPaper] = useState<PaperKey>("cvetya");
   const [state, setState] = useState<CalculatorState>({
@@ -70,6 +71,80 @@ export function WeddingStudio() {
     quantities: {},
   });
   const [openTip, setOpenTip] = useState<WeddingItemKey | null>(null);
+  /** Live generation through the same endpoint as /ai-design. */
+  const [draft, setDraft] = useState<{
+    sessionId: string;
+    projectId: string;
+    attemptsUsed: number;
+    imageUrl: string | null;
+    busy: boolean;
+    error: string | null;
+  }>({
+    sessionId: "",
+    projectId: "",
+    attemptsUsed: 0,
+    imageUrl: null,
+    busy: false,
+    error: null,
+  });
+
+  const generateDraft = async () => {
+    const text = idea.trim();
+    if (text.length < 5) {
+      setDraft((prev) => ({
+        ...prev,
+        error: "Опишете идеята си — поне няколко думи.",
+      }));
+      return;
+    }
+    const sessionId =
+      draft.sessionId ||
+      `svatba_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
+    setDraft((prev) => ({ ...prev, sessionId, busy: true, error: null }));
+    try {
+      const response = await fetch("/api/ai-design/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          projectId: draft.projectId || undefined,
+          formatId: state.format.toUpperCase(),
+          idea: `Сватбена покана. ${text}`,
+          exactText: coupleNames.trim(),
+          styles: ["watercolor"],
+          backOption: "planting",
+          withFrame: false,
+          attemptsUsed: draft.attemptsUsed,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Грешка при генериране");
+
+      const variants = Array.isArray(data.variants) ? data.variants : [];
+      const picked =
+        variants.find((v: { id: string }) => v.id === data.selectedVariantId) ??
+        variants[variants.length - 1];
+
+      setDraft({
+        sessionId,
+        projectId: data.projectId || "",
+        attemptsUsed: Number(data.attemptsUsed) || draft.attemptsUsed + 1,
+        imageUrl: picked?.previewUrl || picked?.imageUrl || null,
+        busy: false,
+        error: null,
+      });
+    } catch (error) {
+      setDraft((prev) => ({
+        ...prev,
+        busy: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Грешка при генериране на дизайна.",
+      }));
+    }
+  };
 
   const design = WEDDING_DESIGNS[designIndex]!;
   const format = WEDDING_FORMATS[state.format];
@@ -87,7 +162,9 @@ export function WeddingStudio() {
       ? `готов дизайн · ${design.title}`
       : route === "own"
         ? `собствен файл${fileName ? ` · ${fileName}` : ""}`
-        : `по Ваше описание${idea.trim() ? ` · ${idea.trim()}` : " (още не е описано)"}`;
+        : `по Ваше описание${idea.trim() ? ` · ${idea.trim()}` : " (още не е описано)"}${
+          draft.imageUrl ? `\nСкица: ${draft.imageUrl}` : ""
+        }`;
 
   const summary = useMemo(() => {
     if (lines.length === 0) {
@@ -228,9 +305,80 @@ export function WeddingStudio() {
                 placeholder="Напр.: акварелни хортензии в меко синьо и бяло, малък букет долу вдясно, чист бял фон."
                 className={formControlClass(false, "mt-4")}
               />
-              <p className="mt-3 text-sm text-paper-muted">
-                Рисуваме варианти по описанието Ви и ги пращаме за одобрение.
-                Нищо не плащате преди да харесате макета.
+              <label
+                htmlFor="svatba-couple"
+                className="mt-4 block text-sm font-medium uppercase tracking-wide text-paper-heading"
+              >
+                Имена и дата върху поканата
+              </label>
+              <input
+                id="svatba-couple"
+                value={coupleNames}
+                onChange={(event) => setCoupleNames(event.target.value)}
+                placeholder="Елена и Петър · 22 май 2027"
+                maxLength={80}
+                className={formControlClass(false, "mt-1.5")}
+              />
+
+              <div className="mt-5 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={generateDraft}
+                  disabled={draft.busy || draft.attemptsUsed >= 3}
+                  className="rounded-full bg-paper-green px-7 py-3 font-medium text-white transition-colors hover:bg-paper-green-hover disabled:opacity-60"
+                >
+                  {draft.busy
+                    ? "Рисуваме…"
+                    : draft.imageUrl
+                      ? "Създай отново"
+                      : "Създай дизайн"}
+                </button>
+                <span className="text-sm text-paper-muted">
+                  {draft.attemptsUsed >= 3
+                    ? "Опитите свършиха. Изпратете запитване и ще продължим заедно."
+                    : `Остават ${3 - draft.attemptsUsed} опита. Нищо не се плаща на тази стъпка.`}
+                </span>
+              </div>
+
+              {draft.error && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-md border border-amber-300/80 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+                >
+                  {draft.error}
+                </p>
+              )}
+
+              {draft.imageUrl && (
+                <div className="mt-6 flex flex-wrap items-start gap-6">
+                  <Image
+                    src={draft.imageUrl}
+                    alt="Вашият дизайн"
+                    width={400}
+                    height={590}
+                    unoptimized
+                    className="h-auto w-48 shrink-0 bg-paper-surface-muted"
+                  />
+                  <div className="min-w-[230px] flex-1">
+                    <p className="text-paper-text">
+                      Харесва ли Ви? Поправете описанието и създайте отново или
+                      продължете с този дизайн — ще го доработим за печат върху
+                      нашата хартия.
+                    </p>
+                    <a
+                      href="#zapitvane"
+                      className="mt-4 inline-block rounded-full bg-paper-green px-7 py-3 font-medium text-white transition-colors hover:bg-paper-green-hover"
+                    >
+                      Продължете с този
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              <p className="mt-4 text-sm text-paper-muted">
+                Това е първа скица. Преди печат я доработваме за хартия със
+                семена и Ви я пращаме за одобрение — нищо не плащате преди да я
+                харесате.
               </p>
             </div>
           )}
@@ -640,7 +788,11 @@ export function WeddingStudio() {
       <WeddingInquiryForm
         summary={summary}
         designPreview={
-          route === "ready" ? design.image : null
+          route === "ready"
+            ? design.image
+            : route === "idea"
+              ? draft.imageUrl
+              : null
         }
       />
     </div>
@@ -889,6 +1041,7 @@ function WeddingInquiryForm({
                   width={660}
                   height={974}
                   sizes="96px"
+                  unoptimized={designPreview.startsWith("http")}
                   className="h-auto w-24 shrink-0"
                 />
               )}
