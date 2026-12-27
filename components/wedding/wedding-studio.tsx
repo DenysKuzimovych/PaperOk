@@ -9,7 +9,11 @@ import {
   type FormEvent,
 } from "react";
 import { useErrorPopup } from "components/error-popup-provider";
-import { FieldError, formControlClass } from "components/forms/field";
+import {
+  FieldError,
+  formControlClass,
+  formSelectClass,
+} from "components/forms/field";
 import {
   buildLines,
   formatPrice,
@@ -365,7 +369,7 @@ export function WeddingStudio() {
                 onChange={(event) =>
                   setPaper(event.target.value as PaperKey)
                 }
-                className={formControlClass()}
+                className={formSelectClass()}
               >
                 {(Object.keys(WEDDING_PAPERS) as PaperKey[]).map((key) => (
                   <option key={key} value={key}>
@@ -393,7 +397,7 @@ export function WeddingStudio() {
                     format: event.target.value as FormatKey,
                   }))
                 }
-                className={formControlClass()}
+                className={formSelectClass()}
               >
                 {(Object.keys(WEDDING_FORMATS) as FormatKey[]).map((key) => (
                   <option key={key} value={key}>
