@@ -29,16 +29,61 @@ export function isValidPhone(phone: string): boolean {
   if (digits.length < 9 || digits.length > 15) return false;
 
   let local = digits;
-  if (local.startsWith("359") && local.length >= 12) {
+  if (local.startsWith("00359")) {
+    local = `0${local.slice(5)}`;
+  } else if (local.startsWith("359") && local.length >= 11) {
     local = `0${local.slice(3)}`;
   }
 
-  // Mobile (10 digits) or landline (9–10 digits), must start with 0
-  return /^0[1-9]\d{7,8}$/.test(local);
+  if (!local.startsWith("0")) return false;
+  const national = local.slice(1);
+
+  // Mobile numbers are exactly nine digits: 87x / 88x / 89x / 98x / 99x.
+  if (/^[89]/.test(national)) {
+    return national.length === 9 && /^(8[7-9]|9[89])/.test(national);
+  }
+
+  // Landline: area code plus subscriber number, seven or eight digits.
+  return /^[2-7]\d{6,7}$/.test(national);
 }
 
 export function requiredTrimmed(value: string): boolean {
   return value.trim().length > 0;
+}
+
+export type WeddingFields =
+  | "name"
+  | "email"
+  | "phone"
+  | "privacy_policy_accepted";
+
+/** Wedding set inquiry — same rules as the other public forms. */
+export function validateWeddingInquiryForm(data: {
+  name: string;
+  email: string;
+  phone: string;
+  privacy_policy_accepted: boolean;
+}): FieldErrors<WeddingFields> {
+  const errors: FieldErrors<WeddingFields> = {};
+
+  if (!requiredTrimmed(data.name)) {
+    errors.name = VALIDATION_MESSAGES.required;
+  }
+  if (!requiredTrimmed(data.email)) {
+    errors.email = VALIDATION_MESSAGES.required;
+  } else if (!isValidEmail(data.email)) {
+    errors.email = VALIDATION_MESSAGES.email;
+  }
+  if (!requiredTrimmed(data.phone)) {
+    errors.phone = VALIDATION_MESSAGES.required;
+  } else if (!isValidPhone(data.phone)) {
+    errors.phone = VALIDATION_MESSAGES.phone;
+  }
+  if (!data.privacy_policy_accepted) {
+    errors.privacy_policy_accepted = VALIDATION_MESSAGES.privacy;
+  }
+
+  return errors;
 }
 
 export type ContactFields =
