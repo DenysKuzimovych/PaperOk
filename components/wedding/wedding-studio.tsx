@@ -562,17 +562,17 @@ export function WeddingStudio() {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-paper-border">
-                  <th className="w-10 px-3 py-3" />
-                  <th className="px-2 py-3 text-xs font-semibold uppercase tracking-wide text-paper-heading">
+                  <th className="w-7 px-1.5 py-3 sm:w-10 sm:px-3" />
+                  <th className="px-1 py-3 text-xs font-semibold uppercase tracking-wide text-paper-heading sm:px-2">
                     Артикул
                   </th>
-                  <th className="w-24 px-2 py-3 text-xs font-semibold uppercase tracking-wide text-paper-heading">
+                  <th className="w-[70px] px-1 py-3 text-xs font-semibold uppercase tracking-wide text-paper-heading sm:w-24 sm:px-2">
                     Брой
                   </th>
                   <th className="hidden w-28 px-2 py-3 text-right text-xs font-semibold uppercase tracking-wide text-paper-heading sm:table-cell">
                     Цена/бр.
                   </th>
-                  <th className="w-28 px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-paper-heading">
+                  <th className="w-[76px] px-1.5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-paper-heading sm:w-28 sm:px-3">
                     Общо
                   </th>
                 </tr>
@@ -591,7 +591,7 @@ export function WeddingStudio() {
                       key={item.key}
                       className="border-b border-paper-border last:border-0"
                     >
-                      <td className="px-3 py-3 align-middle">
+                      <td className="px-1.5 py-3 align-middle sm:px-3">
                         <input
                           type="checkbox"
                           checked={on}
@@ -609,7 +609,7 @@ export function WeddingStudio() {
                           className="h-4 w-4 accent-[var(--acc)]"
                         />
                       </td>
-                      <td className="px-2 py-3">
+                      <td className="px-1 py-3 sm:px-2">
                         <div
                           className={clsx(
                             "flex flex-wrap items-center gap-1.5",
@@ -620,8 +620,8 @@ export function WeddingStudio() {
                             {item.name}
                           </span>
                           {line && (
-                            <span className="text-sm text-paper-muted sm:hidden">
-                              · {formatPrice(line.unitPrice)}/бр.
+                            <span className="text-xs text-paper-muted sm:hidden">
+                              {formatPrice(line.unitPrice)}/бр.
                             </span>
                           )}
                           <span className="relative inline-block">
@@ -680,7 +680,7 @@ export function WeddingStudio() {
                           </div>
                         )}
                       </td>
-                      <td className="px-2 py-3">
+                      <td className="px-1 py-3 sm:px-2">
                         <input
                           type="number"
                           min={1}
@@ -700,7 +700,7 @@ export function WeddingStudio() {
                               },
                             }))
                           }
-                          className={formControlClass(false, "w-20 px-2 py-1.5")}
+                          className={formControlClass(false, "w-[62px] px-1.5 py-1.5 text-sm sm:w-20 sm:px-2 sm:text-base")}
                         />
                         {line && line.billedQuantity > line.quantity && (
                           <div className="mt-1.5 text-xs leading-tight text-[var(--acc-ink)]">
@@ -711,7 +711,7 @@ export function WeddingStudio() {
                       <td className="hidden whitespace-nowrap px-2 py-3 text-right text-paper-text sm:table-cell">
                         {line ? formatPrice(line.unitPrice) : "—"}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right text-paper-text">
+                      <td className="whitespace-nowrap px-1.5 py-3 text-right text-sm text-paper-text sm:px-3 sm:text-base">
                         {line ? formatPrice(line.total) : "—"}
                       </td>
                     </tr>
