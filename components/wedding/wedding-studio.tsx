@@ -3,7 +3,9 @@
 import Image from "next/image";
 import clsx from "clsx";
 import {
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type FormEvent,
@@ -819,7 +821,15 @@ function WeddingInquiryForm({
   const [errors, setErrors] = useState<FieldErrors<WeddingFields>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const doneRef = useRef<HTMLDivElement | null>(null);
   const { showError } = useErrorPopup();
+
+  // The confirmation is shorter than the form, so the page collapses under
+  // the viewport and lands on the FAQ. Bring the couple back to it.
+  useEffect(() => {
+    if (!sent) return;
+    doneRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [sent]);
 
   const update = <K extends keyof typeof form>(
     key: K,
@@ -871,7 +881,11 @@ function WeddingInquiryForm({
     return (
       <section id="zapitvane" className="py-16 sm:py-20">
         <div className="mx-auto max-w-2xl px-4">
-          <div className="rounded-xl bg-paper-white p-10 text-center shadow-[var(--paper-shadow-lg)]">
+          <div
+            ref={doneRef}
+            tabIndex={-1}
+            className="rounded-xl bg-paper-white p-10 text-center shadow-[var(--paper-shadow-lg)]"
+          >
             <div
               aria-hidden
               className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
