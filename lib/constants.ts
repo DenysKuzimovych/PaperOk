@@ -75,6 +75,7 @@ export const FIXED_MENU = [
   { title: "Подаръци", path: "/products?collection=podaraci" },
   { title: "Семенна хартия", path: "/products?collection=semenna-hartia" },
   { title: "Създай с AI", path: "/ai-design" },
+  { title: "Сватба", path: "/svatba" },
   { title: "За бизнеса", path: "/za-biznesa" },
   { title: "Блог", path: "/blog" },
   { title: "Контакти", path: "/contact" },
